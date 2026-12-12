@@ -585,7 +585,7 @@ Peak memory: 7045.0 KiB
 ```python
 from dataclasses import dataclass
 
-@dataclass
+@dataclass(frozen=True) # делаем неизменяемым
 class Submission:
     student_id: str
     laboratory_id: str

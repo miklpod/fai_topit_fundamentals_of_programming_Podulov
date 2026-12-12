@@ -1,0 +1,17 @@
+lab add lab_01 "Базовые типы" 100 2026-10-15 python,types "Типы данных Python"
+lab add lab_02 "Алгоритмы" 100 2026-11-01 algorithms
+import students data/students.csv
+import submissions data/submissions.csv
+student list name
+report group
+report lab lab_01
+report missing
+top 2
+snapshot create
+student add s100 "Пётр Орлов" P3122
+undo
+student search СМИР
+export json exports/report.json
+export csv exports/report.csv
+memory
+exit

@@ -1,0 +1,11 @@
+student_id,lab_id,score,comment,status
+s001,lab_01,87.5,Первая попытка,accepted
+s001,lab_01,95,Исправил замечания,accepted
+s002,lab_01,74,,accepted
+s003,lab_01,74,,accepted
+s006,lab_01,abc,,submitted
+s002,lab_99,50,,submitted
+s002,lab_01,101,,submitted
+s777,lab_01,50,,submitted
+s002,lab_01,60,,approved
+s001,lab_02,40,"Не пройдены проверки",rejected
