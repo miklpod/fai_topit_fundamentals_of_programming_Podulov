@@ -23,7 +23,7 @@ def accepted(course, student_id, lab_id, score):
     course.submit(student_id, lab_id, score).accept()
 
 
-# --- обязательные проверки -------------------------------------------------------
+# обязательные проверки
 
 def test_duplicate_student_is_rejected(course):
     with pytest.raises(DuplicateError):
@@ -62,7 +62,7 @@ def test_missing_labs(course):
     assert [lab.lab_id for lab in course.missing_labs("s002")] == ["lab_01", "lab_02"]
 
 
-# --- правила курса -------------------------------------------------------------------
+# правила курса
 
 def test_rejected_attempt_does_not_count(course):
     course.submit("s001", "lab_01", 90)
@@ -94,7 +94,7 @@ def test_top_includes_all_tied_leaders(course):
     assert len(course.top(3)) == 3
 
 
-# --- итерация -------------------------------------------------------------------------
+# итерация
 
 def test_history_can_be_iterated_repeatedly_and_independently(course):
     course.submit("s001", "lab_01", 50)
@@ -113,7 +113,7 @@ def test_course_special_methods(course):
     assert [s.student_id for s in course] == ["s001", "s002"]
 
 
-# --- снимки и откат ---------------------------------------------------------------------
+# снимки и откат
 
 def test_snapshot_is_independent_of_current_state(course):
     snapshot = course.snapshot()
@@ -149,7 +149,7 @@ def test_successful_transaction_can_be_undone(course):
     assert label == "student add" and "s003" not in course
 
 
-# --- импорт и хранение ---------------------------------------------------------------------
+# импорт и хранение
 
 def test_import_continues_after_bad_rows(course):
     accepted_count, errors = import_students(course, [
@@ -187,7 +187,7 @@ def test_state_round_trip_and_corrupted_data(course):
         course_from_dict({"version": 1, "students": [{"student_id": "s1"}], "labs": [], "submissions": []})
 
 
-# --- сортировка и отчёты --------------------------------------------------------------------
+# сортировка и отчёты
 
 def test_student_list_sorting(course):
     course.add_student(Student("s000", "Яна Ширяева", "P3119"))

@@ -29,7 +29,6 @@ from course_tracker.storage import (
     save_state,
 )
 
-VERSION = "1.0"
 PROMPT = "course-tracker> "
 
 # Команды, меняющие данные: перед ними делается снимок для undo.
@@ -73,7 +72,7 @@ HELP = """Команды:
   report student s001"""
 
 
-# --- вспомогательные функции: разбор чисел и форматирование вывода -------------------
+# вспомогательные функции: разбор чисел и форматирование вывода
 
 def to_number(text: str, what: str):
     """'100' -> 100, '87,5' -> 87.5, иначе ValidationError."""
@@ -213,7 +212,7 @@ def command_label(parts: list[str]) -> str:
     return " ".join(parts[:2]) if tuple(parts[:2]) in MUTATING else parts[0]
 
 
-# --- главный цикл --------------------------------------------------------------------------
+# главный цикл
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="course_tracker")
@@ -236,7 +235,7 @@ def main(argv=None) -> int:
 
     undo_stack = []         # [(название команды, снимок)]
     manual_snapshot = None  # снимок для snapshot create / restore
-    print(f"CourseTracker {VERSION}")
+    print(f"CourseTracker 1.0")
     print("Введите help для просмотра команд.\n")
 
     while True:

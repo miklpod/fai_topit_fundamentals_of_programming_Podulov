@@ -4,8 +4,6 @@
 курсе в целом. Все нарушения сообщаются через ValidationError.
 """
 
-from __future__ import annotations
-
 from datetime import date, datetime
 
 from course_tracker.exceptions import ValidationError
@@ -104,7 +102,7 @@ class Lab:
 
     @staticmethod
     def _parse_deadline(deadline) -> str | None:
-        """Срок хранится строкой ISO (ГГГГ-ММ-ДД): так он без преобразований
+        """Срок хранится строкой ГГГГ-ММ-ДД: так он без преобразований
         попадает в JSON. Формат проверяется при создании."""
         if deadline is None or deadline == "":
             return None

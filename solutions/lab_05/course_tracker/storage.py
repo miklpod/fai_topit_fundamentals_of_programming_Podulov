@@ -4,8 +4,6 @@
 его одной операцией: при сбое старый файл остаётся целым.
 """
 
-from __future__ import annotations
-
 import contextlib
 import csv
 import io
@@ -107,7 +105,7 @@ def load_state(path: str | Path) -> Course:
     return course_from_dict(data)
 
 
-# --- импорт CSV ---------------------------------------------------------------------------
+# импорт CSV
 
 def _rows(lines: Iterable[str], required: tuple[str, ...]):
     reader = csv.DictReader(lines)
@@ -154,7 +152,7 @@ def import_submissions(course: Course, lines: Iterable[str]) -> tuple[int, list[
     return accepted, errors
 
 
-# --- экспорт ----------------------------------------------------------------------------------
+# экспорт
 
 @log_call
 def export_json(course: Course, path: str | Path) -> None:
