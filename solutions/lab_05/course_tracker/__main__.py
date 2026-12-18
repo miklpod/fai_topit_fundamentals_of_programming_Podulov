@@ -1,5 +1,4 @@
-"""Консольный интерфейс и точка входа: python -m course_tracker.
-
+"""Консольный интерфейс и точка входа
 Цикл main() читает строку, разбирает её через shlex и выбирает действие
 конструкцией match/case. В ветках только вызовы сервиса и печать: вычисления
 находятся в services.py, работа с файлами в storage.py.
@@ -16,7 +15,6 @@ from course_tracker.models import Lab, Student
 from course_tracker.services import (
     Course,
     CourseContext,
-    build_demo_course,
     compare_list_and_generator,
     logger,
 )
@@ -62,7 +60,7 @@ HELP = """Команды:
   import students <файл> | import submissions <файл>
   export json <файл> | export csv <файл>
   snapshot create | snapshot restore | undo
-  memory | memory profile [N]
+  memory | memory profile
 
 Примеры:
   student add s001 "Анна Смирнова" P3120
@@ -179,18 +177,14 @@ def format_memory(course: Course) -> str:
     return "\n".join(lines + [f"Текущая память: {current / 1024:.1f} КиБ", f"Пиковая память: {peak / 1024:.1f} КиБ"])
 
 
-def format_memory_profile(course: Course, size: int) -> str:
-    if size <= 0:
-        raise ValidationError("Размер демо-курса должен быть положительным")
-    lines = ["Один отчёт: список против генератора (пик памяти)."]
-    for title, source in (("Текущий курс", course), (f"Демо-курс, {size} студентов", build_demo_course(size))):
-        rows, by_list, by_generator = compare_list_and_generator(source)
-        lines += [
-            f"{title}, строк: {rows}",
-            f"  список:    {by_list / 1024:.1f} КиБ",
-            f"  генератор: {by_generator / 1024:.1f} КиБ",
-        ]
-    return "\n".join(lines)
+def format_memory_profile(course: Course) -> str:
+    rows, by_list, by_generator = compare_list_and_generator(course)
+    return "\n".join([
+        "Один отчёт: список против генератора (пик памяти).",
+        f"Текущий курс, строк: {rows}",
+        f"  список:    {by_list / 1024:.1f} КиБ",
+        f"  генератор: {by_generator / 1024:.1f} КиБ",
+    ])
 
 
 def import_file(course: Course, importer, path: str) -> str:
@@ -251,7 +245,7 @@ def main(argv=None) -> int:
             break
         try:
             parts = shlex.split(line)
-        except ValueError as exc:  # незакрытая кавычка
+        except ValueError as exc:
             print(f"Ошибка разбора: {exc}\n")
             continue
         if not parts:
@@ -295,24 +289,24 @@ def main(argv=None) -> int:
                         tags, description = (extra + ["", ""])[:2]
                         course.add_lab(Lab(lab_id, title, description, to_number(max_score, "Максимум"),
                                            None if deadline == "-" else deadline, tags))
-                        print(f"Лабораторная работа {lab_id} добавлена.")
+                        print(f"Лабораторная работа {lab_id} добавлена")
                     case ["lab", "list"]:
-                        print(lines_or(course.list_labs(), "Лабораторных нет."))
+                        print(lines_or(course.list_labs(), "Лабораторных нет"))
                     case ["lab", "show", lab_id]:
                         lab = course.get_lab(lab_id)
                         print(f"{lab}\nОписание: {lab.description or '-'}")
                     case ["lab", "search", *words] if words:
-                        print(lines_or(course.find_labs(" ".join(words)), "Ничего не найдено."))
+                        print(lines_or(course.find_labs(" ".join(words)), "Ничего не найдено"))
 
                     case ["submit", student_id, lab_id, score, *comment] if len(comment) <= 1:
                         submission = course.submit(student_id, lab_id, to_number(score, "Результат"), *comment)
-                        print(f"Сохранена попытка № {submission.attempt}.")
+                        print(f"Сохранена попытка № {submission.attempt}")
                     case ["submission", "accept", student_id, lab_id, attempt]:
                         course.accept(student_id, lab_id, to_int(attempt, "Номер попытки"))
-                        print("Попытка принята.")
+                        print("Попытка принята")
                     case ["submission", "reject", student_id, lab_id, attempt, *reason] if len(reason) <= 1:
                         course.reject(student_id, lab_id, to_int(attempt, "Номер попытки"), *reason)
-                        print("Попытка отклонена.")
+                        print("Попытка отклонена")
                     case ["history", student_id]:
                         print(format_history(course, student_id))
 
@@ -340,12 +334,12 @@ def main(argv=None) -> int:
 
                     case ["snapshot", "create"]:
                         manual_snapshot = course.snapshot()
-                        print("Снимок состояния создан.")
+                        print("Снимок состояния создан")
                     case ["snapshot", "restore"]:
                         if manual_snapshot is None:
                             raise StateError("Снимок ещё не создан: выполните 'snapshot create'")
                         course.restore(manual_snapshot)
-                        print("Состояние восстановлено из снимка.")
+                        print("Состояние восстановлено из снимка")
                     case ["undo"]:
                         if not undo_stack:
                             raise StateError("Нечего отменять")
@@ -355,19 +349,19 @@ def main(argv=None) -> int:
 
                     case ["memory"]:
                         print(format_memory(course))
-                    case ["memory", "profile", *size] if len(size) <= 1:
-                        print(format_memory_profile(course, to_int(size[0], "Размер демо-курса") if size else 2000))
+                    case ["memory", "profile"]:
+                        print(format_memory_profile(course))
 
                     case [command, *_] if command in COMMANDS:
                         # известная команда с неверными аргументами; исключение откатывает транзакцию
                         raise ValidationError(f"Неверные аргументы команды '{' '.join(parts[:2])}'. Введите help.")
                     case [command, *_]:
-                        print(f"Неизвестная команда '{command}'. Введите help для просмотра команд.")
+                        print(f"Неизвестная команда '{command}'. Введите help для просмотра команд")
         except CourseTrackerError as exc:
             print(f"Ошибка: {exc}")
         except Exception:  # непредвиденная ошибка не должна ронять приложение
             logger.exception("непредвиденная ошибка в команде %r", line)
-            print("Внутренняя ошибка (подробности в журнале). Состояние курса не изменено.")
+            print("Внутренняя ошибка (подробности в журнале). Состояние курса не изменено")
         print()
     return 0
 

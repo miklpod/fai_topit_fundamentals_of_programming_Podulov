@@ -1,16 +1,4 @@
-"""Иерархия исключений CourseTracker.
-
-CourseTrackerError
-├── ValidationError  — нарушен инвариант модели или некорректный ввод
-├── DuplicateError   — повторная регистрация уже существующего объекта
-├── NotFoundError    — студент, работа или попытка не найдены
-├── StateError       — операция недопустима в текущем состоянии
-└── StorageError     — ошибки чтения/записи, формата JSON/CSV, отката
-
-ValidationError дополнительно наследует ValueError, а NotFoundError — LookupError:
-код, который ловит стандартные исключения (как в lab_04), продолжает работать.
-"""
-
+"""Иерархия исключений CourseTracker"""
 
 class CourseTrackerError(Exception):
     """Базовое исключение приложения: CLI ловит именно его."""

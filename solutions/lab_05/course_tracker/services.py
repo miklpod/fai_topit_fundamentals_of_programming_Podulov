@@ -255,7 +255,7 @@ class Course:
         self.get_student(student_id)
         return SubmissionHistory(self, student_id)
 
-    # --- статистика --------------------------------------------------------------
+    # статистика
 
     def best_score(self, student_id: str, lab_id: str) -> float | None:
         """Лучший балл среди принятых попыток или None."""
@@ -439,15 +439,3 @@ def compare_list_and_generator(course: Course) -> tuple[int, int, int]:
     by_list = peak_memory(lambda: sum(r["attempts"] for r in course.report_rows()))
     by_generator = peak_memory(lambda: sum(r["attempts"] for r in course.iter_report_rows()))
     return len(course), by_list, by_generator
-
-
-def build_demo_course(students: int, labs: int = 5) -> Course:
-    """Временный курс для нагрузки (в состояние приложения не попадает)."""
-    course = Course()
-    for n in range(labs):
-        course.add_lab(Lab(f"lab_{n:02d}", f"Работа {n}"))
-    for i in range(students):
-        course.add_student(Student(f"d{i:05d}", f"Демо Студент {i}", f"D{i % 10}"))
-        for n in range(labs):
-            course.submit(f"d{i:05d}", f"lab_{n:02d}", 50 + (i + n) % 50).accept()
-    return course

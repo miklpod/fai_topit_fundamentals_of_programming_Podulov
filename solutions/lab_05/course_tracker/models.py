@@ -102,8 +102,7 @@ class Lab:
 
     @staticmethod
     def _parse_deadline(deadline) -> str | None:
-        """Срок хранится строкой ГГГГ-ММ-ДД: так он без преобразований
-        попадает в JSON. Формат проверяется при создании."""
+        """Срок хранится строкой ГГГГ-ММ-ДД: так он без преобразований попадает в JSON. Формат проверяется при создании."""
         if deadline is None or deadline == "":
             return None
         if isinstance(deadline, datetime):
