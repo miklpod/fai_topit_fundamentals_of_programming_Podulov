@@ -434,6 +434,23 @@ def peak_memory(func: Callable[[], object]) -> int:
     return peak
 
 
+def build_demo_course(size: int) -> Course:
+    """Создаёт демо-курс из size студентов и 5 лабораторных работ для профилирования памяти."""
+    if size <= 0:
+        raise ValidationError("Размер демо-курса должен быть положительным")
+    demo = Course()
+    for lab_index in range(1, 6):
+        demo.add_lab(Lab(f"lab_{lab_index:02d}", f"Работа {lab_index}", max_score=100))
+    for student_index in range(1, size + 1):
+        student_id = f"s{student_index:04d}"
+        demo.add_student(Student(student_id, f"Студент {student_index}", f"P31{student_index % 10}"))
+        for lab_index in range(1, 6):
+            lab_id = f"lab_{lab_index:02d}"
+            score = 60 + (student_index + lab_index * 7) % 41
+            demo.submit(student_id, lab_id, score)
+            demo.accept(student_id, lab_id, 1)
+    return demo
+
 def compare_list_and_generator(course: Course) -> tuple[int, int, int]:
     """(строк в отчёте, пик списком, пик генератором) для одного и того же отчёта."""
     by_list = peak_memory(lambda: sum(r["attempts"] for r in course.report_rows()))

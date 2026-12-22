@@ -15,6 +15,7 @@ from course_tracker.models import Lab, Student
 from course_tracker.services import (
     Course,
     CourseContext,
+    build_demo_course,
     compare_list_and_generator,
     logger,
 )
